@@ -148,8 +148,7 @@ private fun DocumentStudioApp() {
                             }
                         }
                         Spacer(Modifier.height(26.dp))
-                        Text("Good documents.
-Made simple.", fontSize = 32.sp, lineHeight = 37.sp, fontWeight = FontWeight.SemiBold)
+                        Text("Good documents.\nMade simple.", fontSize = 32.sp, lineHeight = 37.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         Text("Scan, convert and understand documents — privately on your phone.", color = Muted, fontSize = 14.sp)
                     }
