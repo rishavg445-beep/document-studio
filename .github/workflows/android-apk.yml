@@ -7,6 +7,7 @@ on:
     paths:
       - "app/**"
       - "*.gradle.kts"
+      - "settings.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/android-apk.yml"
 
@@ -31,6 +32,14 @@ jobs:
           wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
           unzip -q gradle-8.9-bin.zip
           echo "$PWD/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', 'gradle.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
