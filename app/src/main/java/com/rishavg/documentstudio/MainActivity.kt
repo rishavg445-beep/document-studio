@@ -329,11 +329,11 @@ private fun writeImagesAsPdf(
         // Some Android document providers report a created document before its
         // output stream has actually committed data. Staging avoids exposing a
         // zero-byte destination if PDF generation fails partway through.
-        val tempPdf = kotlin.io.path.createTempFile(
-            directory = activity.cacheDir.toPath(),
-            prefix = "document-studio-",
-            suffix = ".pdf"
-        ).toFile()
+        val tempPdf = java.io.File.createTempFile(
+            "document-studio-",
+            ".pdf",
+            activity.cacheDir
+        )
         try {
             FileOutputStream(tempPdf).use { output ->
                 pdf.writeTo(output)
