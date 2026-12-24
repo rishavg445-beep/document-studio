@@ -218,31 +218,46 @@ private fun DocumentStudioApp() {
                                                 val devanagari = TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build())
                                                 var latinText: String? = null
                                                 var hindiText: String? = null
-                                                fun finishIfReady() {
+                                                var latinError: String? = null
+                                                var hindiError: String? = null
+
+                                                fun finishOcrIfReady() {
                                                     if (latinText != null && hindiText != null) {
-                                                        ocrText = buildString {
-                                                            append("ENGLISH / LATIN\n")
-                                                            append(latinText)
-                                                            append("\n\nHINDI / DEVANAGARI\n")
-                                                            append(hindiText)
-                                                        }
-                                                        status = "OCR finished on your device."
+                                                        val parts = listOfNotNull(
+                                                            latinText?.takeIf { it.isNotBlank() }?.let { "ENGLISH / LATIN\\n$it" },
+                                                            hindiText?.takeIf { it.isNotBlank() }?.let { "HINDI / DEVANAGARI\\n$it" }
+                                                        )
+                                                        ocrText = if (parts.isEmpty()) {
+                                                            "No readable text was detected. Try a sharper, well-lit photo with the document filling the frame."
+                                                        } else parts.joinToString("\\n\\n")
+                                                        status = listOfNotNull(latinError, hindiError).joinToString(" · ")
+                                                            .ifBlank { "OCR finished on your device." }
                                                         isWorking = false
                                                         latin.close()
                                                         devanagari.close()
                                                     }
                                                 }
+
                                                 latin.process(input)
-                                                    .addOnSuccessListener { latinText = it.text; finishIfReady() }
-                                                    .addOnFailureListener {
-                                                        latinText = "Could not read Latin text."
-                                                        finishIfReady()
+                                                    .addOnSuccessListener { result ->
+                                                        latinText = result.text
+                                                        finishOcrIfReady()
                                                     }
+                                                    .addOnFailureListener { error ->
+                                                        latinError = "English OCR failed: ${error.localizedMessage ?: "unknown error"}"
+                                                        latinText = ""
+                                                        finishOcrIfReady()
+                                                    }
+
                                                 devanagari.process(input)
-                                                    .addOnSuccessListener { hindiText = it.text; finishIfReady() }
-                                                    .addOnFailureListener {
-                                                        hindiText = "Could not read Devanagari text."
-                                                        finishIfReady()
+                                                    .addOnSuccessListener { result ->
+                                                        hindiText = result.text
+                                                        finishOcrIfReady()
+                                                    }
+                                                    .addOnFailureListener { error ->
+                                                        hindiError = "Hindi OCR failed: ${error.localizedMessage ?: "unknown error"}"
+                                                        hindiText = ""
+                                                        finishOcrIfReady()
                                                     }
                                             } catch (e: Exception) {
                                                 isWorking = false
@@ -347,11 +362,16 @@ private fun writeImagesAsPdf(
             val destinationStream = activity.contentResolver.openOutputStream(destination, "wt")
                 ?: throw IOException("Cannot open the selected destination")
             destinationStream.use { output ->
-                tempPdf.inputStream().use { input -> input.copyTo(output) }
+                tempPdf.inputStream().use { input ->
+                    val copied = input.copyTo(output)
+                    if (copied <= 0L) throw IOException("No PDF bytes were copied to the selected file")
+                }
                 output.flush()
             }
-            if (tempPdf.length() <= 0L) {
-                throw IOException("Generated PDF is empty")
+            val expectedLength = tempPdf.length()
+            val savedLength = activity.contentResolver.openAssetFileDescriptor(destination, "r")?.use { it.length } ?: -1L
+            if (expectedLength <= 0L || (savedLength >= 0L && savedLength != expectedLength)) {
+                throw IOException("PDF save verification failed. Expected $expectedLength bytes but destination reports $savedLength bytes. Try saving to Downloads or internal storage.")
             }
         } finally {
             tempPdf.delete()
