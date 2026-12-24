@@ -61,6 +61,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.io.FileOutputStream
 
 private val Ink = Color(0xFF090A0D)
 private val Glass = Color(0xFF17191F)
@@ -324,8 +325,37 @@ private fun writeImagesAsPdf(
                 bitmap.recycle()
             }
         }
-        activity.contentResolver.openOutputStream(destination)?.use { pdf.writeTo(it) }
-            ?: throw IOException("Cannot save PDF to selected location")
+        // First write and validate the complete PDF in app-private storage.
+        // Some Android document providers report a created document before its
+        // output stream has actually committed data. Staging avoids exposing a
+        // zero-byte destination if PDF generation fails partway through.
+        val tempPdf = kotlin.io.path.createTempFile(
+            directory = activity.cacheDir.toPath(),
+            prefix = "document-studio-",
+            suffix = ".pdf"
+        ).toFile()
+        try {
+            FileOutputStream(tempPdf).use { output ->
+                pdf.writeTo(output)
+                output.flush()
+                output.fd.sync()
+            }
+            if (!tempPdf.isFile || tempPdf.length() <= 0L) {
+                throw IOException("PDF generation produced an empty file")
+            }
+
+            val destinationStream = activity.contentResolver.openOutputStream(destination, "wt")
+                ?: throw IOException("Cannot open the selected destination")
+            destinationStream.use { output ->
+                tempPdf.inputStream().use { input -> input.copyTo(output) }
+                output.flush()
+            }
+            if (tempPdf.length() <= 0L) {
+                throw IOException("Generated PDF is empty")
+            }
+        } finally {
+            tempPdf.delete()
+        }
     } finally {
         pdf.close()
     }
