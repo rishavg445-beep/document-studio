@@ -2,14 +2,20 @@ name: Android Debug APK
 
 on:
   workflow_dispatch:
-  push:
+  pull_request:
     branches: [ "main" ]
+  push:
+    branches: [ "main", "feat/**" ]
     paths:
       - "app/**"
       - "*.gradle.kts"
       - "settings.gradle.kts"
       - "gradle.properties"
       - ".github/workflows/android-apk.yml"
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
