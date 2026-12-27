@@ -37,6 +37,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
 
+    // Apache PDFBox Android port: local PDF merge and document manipulation.
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
     // Bundled on-device OCR models: Latin (English) and Devanagari (Hindi).
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
