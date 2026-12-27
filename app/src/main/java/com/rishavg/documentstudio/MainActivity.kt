@@ -191,6 +191,10 @@ private fun DocumentStudioApp() {
                     }
 
                     item {
+                        PdfWorkbenchCard()
+                    }
+
+                    item {
                         Card(
                             shape = RoundedCornerShape(26.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.055f)),
