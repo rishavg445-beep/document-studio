@@ -64,7 +64,7 @@ object PdfTools {
             val merger = PDFMergerUtility()
             inputFiles.forEach(merger::addSource)
             merger.destinationFileName = merged.absolutePath
-            merger.mergeDocuments(MemoryUsageSetting.setupTempFileOnly())
+            merger.mergeDocuments(MemoryUsageSetting.setupMixed(16L * 1024 * 1024).setTempDir(workDir))
 
             if (!merged.isFile || merged.length() < 8L || !hasPdfHeader(merged)) {
                 throw IOException("The PDF engine did not produce a valid output.")
