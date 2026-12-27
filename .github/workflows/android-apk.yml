@@ -13,6 +13,10 @@ on:
       - "gradle.properties"
       - ".github/workflows/android-apk.yml"
 
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
