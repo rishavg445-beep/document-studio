@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Dialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -31,6 +29,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -89,7 +88,7 @@ fun PdfPreviewDialog(uri: Uri, onDismiss: () -> Unit) {
                     Image(
                         bitmap = bitmap!!.asImageBitmap(),
                         contentDescription = "PDF page ${pageIndex + 1}",
-                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false).height(480.dp),
+                        modifier = Modifier.fillMaxWidth().height(480.dp),
                         contentScale = ContentScale.Fit
                     )
                     Text("Page ${pageIndex + 1} of $pageCount")
